@@ -1,13 +1,14 @@
 import { z } from 'zod';
-import { unauthorized, json, badRequest } from 'lib/response';
-import { canAddUserToTeam, canUpdateTeam } from 'lib/auth';
-import { parseRequest } from 'lib/request';
-import { pagingParams, roleParam } from 'lib/schema';
-import { createTeamUser, getTeamUser, getTeamUsers } from 'queries';
+import { unauthorized, json, badRequest } from '@/lib/response';
+import { canAddUserToTeam, canViewTeam } from '@/permissions';
+import { getQueryFilters, parseRequest } from '@/lib/request';
+import { pagingParams, teamRoleParam, searchParams } from '@/lib/schema';
+import { createTeamUser, getTeamUser, getTeamUsers } from '@/queries/prisma';
 
 export async function GET(request: Request, { params }: { params: Promise<{ teamId: string }> }) {
   const schema = z.object({
     ...pagingParams,
+    ...searchParams,
   });
 
   const { auth, query, error } = await parseRequest(request, schema);
@@ -18,9 +19,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ team
 
   const { teamId } = await params;
 
-  if (!(await canUpdateTeam(auth, teamId))) {
-    return unauthorized('You must be the owner of this team.');
+  if (!(await canViewTeam(auth, teamId))) {
+    return unauthorized({ message: 'You must be the owner of this team.' });
   }
+
+  const filters = await getQueryFilters(query);
 
   const users = await getTeamUsers(
     {
@@ -38,19 +41,20 @@ export async function GET(request: Request, { params }: { params: Promise<{ team
           },
         },
       },
+      orderBy: {
+        createdAt: 'asc',
+      },
     },
-    query,
+    filters,
   );
 
   return json(users);
 }
 
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ teamId: string; userId: string }> },
-) {
+export async function POST(request: Request, { params }: { params: Promise<{ teamId: string }> }) {
   const schema = z.object({
-    role: roleParam,
+    userId: z.uuid(),
+    role: teamRoleParam,
   });
 
   const { auth, body, error } = await parseRequest(request, schema);
@@ -70,7 +74,7 @@ export async function POST(
   const teamUser = await getTeamUser(teamId, userId);
 
   if (teamUser) {
-    return badRequest('User is already a member of the Team.');
+    return badRequest({ message: 'User is already a member of the Team.' });
   }
 
   const users = await createTeamUser(userId, teamId, role);
