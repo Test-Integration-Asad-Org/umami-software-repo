@@ -1,8 +1,9 @@
+import { canDeleteTeamUser, canUpdateTeam } from '@/permissions';
+import { parseRequest } from '@/lib/request';
+import { badRequest, json, ok, unauthorized } from '@/lib/response';
+import { deleteTeamUser, getTeamUser, updateTeamUser } from '@/queries/prisma';
 import { z } from 'zod';
-import { unauthorized, json, badRequest, ok } from 'lib/response';
-import { canDeleteTeam, canUpdateTeam } from 'lib/auth';
-import { parseRequest } from 'lib/request';
-import { deleteTeam, getTeamUser, updateTeamUser } from 'queries';
+import { teamRoleParam } from '@/lib/schema';
 
 export async function GET(
   request: Request,
@@ -17,7 +18,7 @@ export async function GET(
   const { teamId, userId } = await params;
 
   if (!(await canUpdateTeam(auth, teamId))) {
-    return unauthorized('You must be the owner of this team.');
+    return unauthorized({ message: 'You must be the owner/manager of this team.' });
   }
 
   const teamUser = await getTeamUser(teamId, userId);
@@ -30,7 +31,7 @@ export async function POST(
   { params }: { params: Promise<{ teamId: string; userId: string }> },
 ) {
   const schema = z.object({
-    role: z.string().regex(/team-member|team-view-only|team-manager/),
+    role: teamRoleParam,
   });
 
   const { auth, body, error } = await parseRequest(request, schema);
@@ -42,13 +43,13 @@ export async function POST(
   const { teamId, userId } = await params;
 
   if (!(await canUpdateTeam(auth, teamId))) {
-    return unauthorized('You must be the owner of this team.');
+    return unauthorized({ message: 'You must be the owner/manager of this team.' });
   }
 
   const teamUser = await getTeamUser(teamId, userId);
 
   if (!teamUser) {
-    return badRequest('The User does not exists on this team.');
+    return badRequest({ message: 'The User does not exists on this team.' });
   }
 
   const user = await updateTeamUser(teamUser.id, body);
@@ -58,7 +59,7 @@ export async function POST(
 
 export async function DELETE(
   request: Request,
-  { params }: { params: Promise<{ teamId: string }> },
+  { params }: { params: Promise<{ teamId: string; userId: string }> },
 ) {
   const { auth, error } = await parseRequest(request);
 
@@ -66,13 +67,19 @@ export async function DELETE(
     return error();
   }
 
-  const { teamId } = await params;
+  const { teamId, userId } = await params;
 
-  if (!(await canDeleteTeam(auth, teamId))) {
-    return unauthorized('You must be the owner of this team.');
+  if (!(await canDeleteTeamUser(auth, teamId, userId))) {
+    return unauthorized({ message: 'You must be the owner/manager of this team.' });
   }
 
-  await deleteTeam(teamId);
+  const teamUser = await getTeamUser(teamId, userId);
+
+  if (!teamUser) {
+    return badRequest({ message: 'The User does not exists on this team.' });
+  }
+
+  await deleteTeamUser(teamId, userId);
 
   return ok();
 }

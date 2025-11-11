@@ -1,10 +1,15 @@
+import { EVENT_COLUMNS, EVENT_TYPE, SESSION_COLUMNS } from '@/lib/constants';
+import { getQueryFilters, parseRequest } from '@/lib/request';
+import { badRequest, json, unauthorized } from '@/lib/response';
+import { dateRangeParams, filterParams, searchParams } from '@/lib/schema';
+import { canViewWebsite } from '@/permissions';
+import {
+  getChannelMetrics,
+  getEventMetrics,
+  getPageviewMetrics,
+  getSessionMetrics,
+} from '@/queries/sql';
 import { z } from 'zod';
-import { canViewWebsite } from 'lib/auth';
-import { SESSION_COLUMNS, EVENT_COLUMNS, FILTER_COLUMNS, OPERATORS } from 'lib/constants';
-import { getRequestFilters, getRequestDateRange, parseRequest } from 'lib/request';
-import { json, unauthorized, badRequest } from 'lib/response';
-import { getPageviewMetrics, getSessionMetrics } from 'queries';
-import { filterParams } from 'lib/schema';
 
 export async function GET(
   request: Request,
@@ -12,11 +17,10 @@ export async function GET(
 ) {
   const schema = z.object({
     type: z.string(),
-    startAt: z.coerce.number().int(),
-    endAt: z.coerce.number().int(),
     limit: z.coerce.number().optional(),
     offset: z.coerce.number().optional(),
-    search: z.string().optional(),
+    ...dateRangeParams,
+    ...searchParams,
     ...filterParams,
   });
 
@@ -27,55 +31,35 @@ export async function GET(
   }
 
   const { websiteId } = await params;
-  const { type, limit, offset, search } = query;
 
   if (!(await canViewWebsite(auth, websiteId))) {
     return unauthorized();
   }
 
-  const { startDate, endDate } = await getRequestDateRange(query);
-  const column = FILTER_COLUMNS[type] || type;
-  const filters = {
-    ...getRequestFilters(query),
-    startDate,
-    endDate,
-  };
+  const { type, limit, offset, search } = query;
+  const filters = await getQueryFilters(query, websiteId);
 
   if (search) {
-    filters[type] = {
-      name: type,
-      column,
-      operator: OPERATORS.contains,
-      value: search,
-    };
+    filters[type] = `c.${search}`;
   }
 
   if (SESSION_COLUMNS.includes(type)) {
-    const data = await getSessionMetrics(websiteId, type, filters, limit, offset);
-
-    if (type === 'language') {
-      const combined = {};
-
-      for (const { x, y } of data) {
-        const key = String(x).toLowerCase().split('-')[0];
-
-        if (combined[key] === undefined) {
-          combined[key] = { x: key, y };
-        } else {
-          combined[key].y += y;
-        }
-      }
-
-      return json(Object.values(combined));
-    }
+    const data = await getSessionMetrics(websiteId, { type, limit, offset }, filters);
 
     return json(data);
   }
 
   if (EVENT_COLUMNS.includes(type)) {
-    const data = await getPageviewMetrics(websiteId, type, filters, limit, offset);
+    if (type === 'event') {
+      filters.eventType = EVENT_TYPE.customEvent;
+      return json(await getEventMetrics(websiteId, { type, limit, offset }, filters));
+    } else {
+      return json(await getPageviewMetrics(websiteId, { type, limit, offset }, filters));
+    }
+  }
 
-    return json(data);
+  if (type === 'channel') {
+    return json(await getChannelMetrics(websiteId, filters));
   }
 
   return badRequest();
