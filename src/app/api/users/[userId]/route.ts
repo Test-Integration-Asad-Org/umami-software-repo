@@ -1,9 +1,10 @@
 import { z } from 'zod';
-import { canUpdateUser, canViewUser, canDeleteUser } from 'lib/auth';
-import { getUser, getUserByUsername, updateUser, deleteUser } from 'queries';
-import { json, unauthorized, badRequest, ok } from 'lib/response';
-import { hashPassword } from 'next-basics';
-import { parseRequest } from 'lib/request';
+import { canUpdateUser, canViewUser, canDeleteUser } from '@/lib/auth';
+import { getUser, getUserByUsername, updateUser, deleteUser } from '@/queries';
+import { json, unauthorized, badRequest, ok } from '@/lib/response';
+import { hashPassword } from '@/lib/auth';
+import { parseRequest } from '@/lib/request';
+import { userRoleParam } from '@/lib/schema';
 
 export async function GET(request: Request, { params }: { params: Promise<{ userId: string }> }) {
   const { auth, error } = await parseRequest(request);
@@ -26,8 +27,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ user
 export async function POST(request: Request, { params }: { params: Promise<{ userId: string }> }) {
   const schema = z.object({
     username: z.string().max(255),
-    password: z.string().max(255),
-    role: z.string().regex(/admin|user|view-only/i),
+    password: z.string().max(255).optional(),
+    role: userRoleParam,
   });
 
   const { auth, body, error } = await parseRequest(request, schema);

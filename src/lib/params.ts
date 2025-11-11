@@ -1,13 +1,9 @@
-import { FILTER_COLUMNS, OPERATOR_PREFIXES, OPERATORS } from 'lib/constants';
-import { QueryFilters, QueryOptions } from 'lib/types';
+import { FILTER_COLUMNS, OPERATORS } from '@/lib/constants';
+import { QueryFilters, QueryOptions } from '@/lib/types';
 
 export function parseParameterValue(param: any) {
   if (typeof param === 'string') {
-    const [, prefix, value] = param.match(/^(!~|!|~)?(.*)$/);
-
-    const operator =
-      Object.keys(OPERATOR_PREFIXES).find(key => OPERATOR_PREFIXES[key] === prefix) ||
-      OPERATORS.equals;
+    const [, operator, value] = param.match(/^([a-z]+)\.(.*)/) || [];
 
     return { operator, value };
   }
@@ -22,7 +18,7 @@ export function isSearchOperator(operator: any) {
   return [OPERATORS.contains, OPERATORS.doesNotContain].includes(operator);
 }
 
-export function filtersToArray(filters: QueryFilters = {}, options: QueryOptions = {}) {
+export function filtersToArray(filters: QueryFilters, options: QueryOptions = {}) {
   return Object.keys(filters).reduce((arr, key) => {
     const filter = filters[key];
 
@@ -41,6 +37,7 @@ export function filtersToArray(filters: QueryFilters = {}, options: QueryOptions
       column: options?.columns?.[key] ?? FILTER_COLUMNS[key],
       operator,
       value,
+      prefix: options?.prefix,
     });
   }, []);
 }

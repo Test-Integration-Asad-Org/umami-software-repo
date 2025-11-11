@@ -1,29 +1,30 @@
-import { useState, useMemo, HTMLAttributes } from 'react';
+import { FloatingTooltip, Column, useTheme, ColumnProps } from '@umami/react-zen';
+import { useState, useMemo } from 'react';
 import { ComposableMap, Geographies, Geography, ZoomableGroup } from 'react-simple-maps';
 import classNames from 'classnames';
 import { colord } from 'colord';
-import HoverTooltip from 'components/common/HoverTooltip';
-import { ISO_COUNTRIES, MAP_FILE } from 'lib/constants';
-import { useDateRange, useTheme, useWebsiteMetrics } from 'components/hooks';
-import { useCountryNames } from 'components/hooks';
-import { useLocale } from 'components/hooks';
-import { useMessages } from 'components/hooks';
-import { formatLongNumber } from 'lib/format';
-import { percentFilter } from 'lib/filters';
+import { ISO_COUNTRIES, MAP_FILE } from '@/lib/constants';
+import {
+  useDateRange,
+  useWebsiteMetricsQuery,
+  useCountryNames,
+  useLocale,
+  useMessages,
+} from '@/components/hooks';
+import { formatLongNumber } from '@/lib/format';
+import { percentFilter } from '@/lib/filters';
 import styles from './WorldMap.module.css';
+import { getThemeColors } from '@/lib/colors';
 
-export function WorldMap({
-  websiteId,
-  data,
-  className,
-  ...props
-}: {
+export interface WorldMapProps extends ColumnProps {
   websiteId?: string;
   data?: any[];
-  className?: string;
-} & HTMLAttributes<HTMLDivElement>) {
+}
+
+export function WorldMap({ websiteId, data, className, ...props }: WorldMapProps) {
   const [tooltip, setTooltipPopup] = useState();
-  const { theme, colors } = useTheme();
+  const { theme } = useTheme();
+  const { colors } = getThemeColors(theme);
   const { locale } = useLocale();
   const { formatMessage, labels } = useMessages();
   const { countryNames } = useCountryNames(locale);
@@ -32,7 +33,7 @@ export function WorldMap({
   const {
     dateRange: { startDate, endDate },
   } = useDateRange(websiteId);
-  const { data: mapData } = useWebsiteMetrics(websiteId, {
+  const { data: mapData } = useWebsiteMetricsQuery(websiteId, {
     type: 'country',
     startAt: +startDate,
     endAt: +endDate,
@@ -70,7 +71,7 @@ export function WorldMap({
   };
 
   return (
-    <div
+    <Column
       {...props}
       className={classNames(styles.container, className)}
       data-tip=""
@@ -104,9 +105,7 @@ export function WorldMap({
           </Geographies>
         </ZoomableGroup>
       </ComposableMap>
-      {tooltip && <HoverTooltip>{tooltip}</HoverTooltip>}
-    </div>
+      {tooltip && <FloatingTooltip>{tooltip}</FloatingTooltip>}
+    </Column>
   );
 }
-
-export default WorldMap;

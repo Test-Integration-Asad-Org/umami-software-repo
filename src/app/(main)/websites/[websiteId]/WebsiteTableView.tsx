@@ -1,44 +1,44 @@
-import { Grid, GridRow } from 'components/layout/Grid';
-import PagesTable from 'components/metrics/PagesTable';
-import ReferrersTable from 'components/metrics/ReferrersTable';
-import BrowsersTable from 'components/metrics/BrowsersTable';
-import OSTable from 'components/metrics/OSTable';
-import DevicesTable from 'components/metrics/DevicesTable';
-import WorldMap from 'components/metrics/WorldMap';
-import CountriesTable from 'components/metrics/CountriesTable';
-import EventsTable from 'components/metrics/EventsTable';
-import EventsChart from 'components/metrics/EventsChart';
-import { usePathname } from 'next/navigation';
+import { Grid } from '@umami/react-zen';
+import { GridRow } from '@/components/common/GridRow';
+import { Panel } from '@/components/common/Panel';
+import { PagesTable } from '@/components/metrics/PagesTable';
+import { ReferrersTable } from '@/components/metrics/ReferrersTable';
+import { BrowsersTable } from '@/components/metrics/BrowsersTable';
+import { OSTable } from '@/components/metrics/OSTable';
+import { DevicesTable } from '@/components/metrics/DevicesTable';
+import { WorldMap } from '@/components/metrics/WorldMap';
+import { CountriesTable } from '@/components/metrics/CountriesTable';
 
-export default function WebsiteTableView({ websiteId }: { websiteId: string }) {
-  const pathname = usePathname();
-  const tableProps = {
-    websiteId,
-    limit: 10,
-  };
-  const isSharePage = pathname.includes('/share/');
-
+export function WebsiteTableView({ websiteId }: { websiteId: string }) {
   return (
-    <Grid>
-      <GridRow columns="two">
-        <PagesTable {...tableProps} />
-        <ReferrersTable {...tableProps} />
+    <Grid gap="3">
+      <GridRow layout="two">
+        <Panel>
+          <PagesTable websiteId={websiteId} limit={10} />
+        </Panel>
+        <Panel>
+          <ReferrersTable websiteId={websiteId} limit={10} />
+        </Panel>
       </GridRow>
-      <GridRow columns="three">
-        <BrowsersTable {...tableProps} />
-        <OSTable {...tableProps} />
-        <DevicesTable {...tableProps} />
+      <GridRow layout="three">
+        <Panel>
+          <BrowsersTable websiteId={websiteId} limit={10} />
+        </Panel>
+        <Panel>
+          <OSTable websiteId={websiteId} limit={10} />
+        </Panel>
+        <Panel>
+          <DevicesTable websiteId={websiteId} limit={10} />
+        </Panel>
       </GridRow>
-      <GridRow columns="two-one">
-        <WorldMap websiteId={websiteId} />
-        <CountriesTable {...tableProps} />
+      <GridRow layout="two-one">
+        <Panel gridColumn="span 2" noPadding>
+          <WorldMap websiteId={websiteId} />
+        </Panel>
+        <Panel>
+          <CountriesTable websiteId={websiteId} limit={10} />
+        </Panel>
       </GridRow>
-      {isSharePage && (
-        <GridRow columns="one-two">
-          <EventsTable {...tableProps} />
-          <EventsChart websiteId={websiteId} />
-        </GridRow>
-      )}
     </Grid>
   );
 }

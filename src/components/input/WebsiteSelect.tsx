@@ -1,60 +1,50 @@
-import { useState, Key } from 'react';
-import { Dropdown, Item } from 'react-basics';
-import { useWebsite, useWebsites, useMessages } from 'components/hooks';
-import Empty from 'components/common/Empty';
-import styles from './WebsiteSelect.module.css';
+import { useState } from 'react';
+import { Select, SelectProps, ListItem, Text } from '@umami/react-zen';
+import { useUserWebsitesQuery, useWebsiteQuery, useNavigation } from '@/components/hooks';
+import { ButtonProps } from 'react-basics';
 
 export function WebsiteSelect({
   websiteId,
   teamId,
-  onSelect,
+  buttonProps,
+  ...props
 }: {
   websiteId?: string;
   teamId?: string;
-  onSelect?: (key: any) => void;
-}) {
-  const { formatMessage, labels, messages } = useMessages();
-  const [query, setQuery] = useState('');
-  const [selectedId, setSelectedId] = useState<Key>(websiteId);
-
-  const { data: website } = useWebsite(selectedId as string);
-
-  const queryResult = useWebsites({ teamId }, { query, pageSize: 5 });
-
-  const renderValue = () => {
-    return website?.name;
-  };
-
-  const renderEmpty = () => {
-    return <Empty message={formatMessage(messages.noResultsFound)} />;
-  };
+  buttonProps?: ButtonProps;
+} & SelectProps) {
+  const { router, renderUrl } = useNavigation();
+  const [search, setSearch] = useState('');
+  const { data: website } = useWebsiteQuery(websiteId);
+  const { data, isLoading } = useUserWebsitesQuery({ teamId }, { search, pageSize: 5 });
 
   const handleSelect = (value: any) => {
-    setSelectedId(value);
-    onSelect?.(value);
+    router.push(renderUrl(`/websites/${value}`));
   };
 
   const handleSearch = (value: string) => {
-    setQuery(value);
+    setSearch(value);
   };
 
   return (
-    <Dropdown
-      menuProps={{ className: styles.dropdown }}
-      items={queryResult?.result?.data as any[]}
-      value={selectedId as string}
-      renderValue={renderValue}
-      renderEmpty={renderEmpty}
-      onChange={handleSelect}
-      alignment="end"
-      placeholder={formatMessage(labels.selectWebsite)}
+    <Select
+      {...props}
+      placeholder=""
+      items={data?.['data'] || []}
+      value={websiteId}
+      isLoading={isLoading}
+      buttonProps={buttonProps}
       allowSearch={true}
+      searchValue={search}
       onSearch={handleSearch}
-      isLoading={queryResult.query.isLoading}
+      onChange={handleSelect}
+      renderValue={() => (
+        <Text truncate style={{ maxWidth: 160 }}>
+          {website?.name}
+        </Text>
+      )}
     >
-      {({ id, name }) => <Item key={id}>{name}</Item>}
-    </Dropdown>
+      {({ id, name }: any) => <ListItem key={id}>{name}</ListItem>}
+    </Select>
   );
 }
-
-export default WebsiteSelect;

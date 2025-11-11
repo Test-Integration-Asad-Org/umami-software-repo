@@ -1,71 +1,89 @@
 import { Key } from 'react';
-import { Text, Icon, Button, Popup, Menu, Item, PopupTrigger, Flexbox } from 'react-basics';
-import classNames from 'classnames';
-import Icons from 'components/icons';
-import { useLogin, useMessages, useTeams, useTeamUrl } from 'components/hooks';
-import styles from './TeamsButton.module.css';
+import { useRouter } from 'next/navigation';
+import {
+  Text,
+  Icon,
+  Menu,
+  MenuItem,
+  MenuTrigger,
+  MenuSection,
+  MenuSeparator,
+  Popover,
+  Row,
+  Box,
+  SidebarItem,
+  Pressable,
+} from '@umami/react-zen';
+import { useLoginQuery, useMessages, useUserTeamsQuery, useNavigation } from '@/components/hooks';
+import { Chevron, User, Users } from '@/components/icons';
 
-export function TeamsButton({
-  className,
-  showText = true,
-  onChange,
-}: {
-  className?: string;
-  showText?: boolean;
-  onChange?: (value: string) => void;
-}) {
-  const { user } = useLogin();
+export function TeamsButton({ showText = true }: { showText?: boolean }) {
+  const { user } = useLoginQuery();
   const { formatMessage, labels } = useMessages();
-  const { result } = useTeams(user?.id);
-  const { teamId } = useTeamUrl();
-  const team = result?.data?.find(({ id }) => id === teamId);
+  const { data } = useUserTeamsQuery(user.id);
+  const { teamId } = useNavigation();
+  const router = useRouter();
+  const team = data?.data?.find(({ id }) => id === teamId);
+  const selectedKeys = new Set([teamId || user.id]);
 
-  const handleSelect = (close: () => void, id: Key) => {
-    onChange?.((id !== user.id ? id : '') as string);
-    close();
+  const handleSelect = (id: Key) => {
+    router.push(id === user.id ? '/websites' : `/teams/${id}/websites`);
   };
 
-  if (!result?.count) {
+  if (!data?.count) {
     return null;
   }
 
   return (
-    <PopupTrigger>
-      <Button className={classNames(styles.button, className)} variant="quiet">
-        <Icon>{teamId ? <Icons.Users /> : <Icons.User />}</Icon>
-        {showText && <Text>{teamId ? team?.name : user.username}</Text>}
-        <Icon>
-          <Icons.ChevronDown />
-        </Icon>
-      </Button>
-      <Popup alignment="end">
-        {(close: () => void) => (
-          <Menu className={styles.menu} variant="popup" onSelect={handleSelect.bind(null, close)}>
-            <div className={styles.heading}>{formatMessage(labels.myAccount)}</div>
-            <Item key={user.id} className={classNames({ [styles.selected]: !teamId })}>
-              <Flexbox gap={10} alignItems="center">
-                <Icon>
-                  <Icons.User />
-                </Icon>
-                <Text>{user.username}</Text>
-              </Flexbox>
-            </Item>
-            <div className={styles.heading}>{formatMessage(labels.team)}</div>
-            {result?.data?.map(({ id, name }) => (
-              <Item key={id} className={classNames({ [styles.selected]: id === teamId })}>
-                <Flexbox gap={10} alignItems="center">
+    <MenuTrigger>
+      <Pressable>
+        <Row alignItems="center" justifyContent="space-between" width="100%" gap>
+          <SidebarItem
+            label={teamId ? team?.name : user.username}
+            icon={teamId ? <Users /> : <User />}
+          >
+            {showText && (
+              <Icon rotate={90} size="sm">
+                <Chevron />
+              </Icon>
+            )}
+          </SidebarItem>
+        </Row>
+      </Pressable>
+      <Popover placement="bottom start">
+        <Box minWidth="300px">
+          <Menu
+            selectionMode="single"
+            selectedKeys={selectedKeys}
+            autoFocus="last"
+            onAction={handleSelect}
+          >
+            <MenuSection title={formatMessage(labels.myAccount)}>
+              <MenuItem id={user.id}>
+                <Row alignItems="center" gap>
                   <Icon>
-                    <Icons.Users />
+                    <User />
                   </Icon>
-                  <Text>{name}</Text>
-                </Flexbox>
-              </Item>
-            ))}
+                  <Text wrap="nowrap">{user.username}</Text>
+                </Row>
+              </MenuItem>
+            </MenuSection>
+            <MenuSeparator />
+            <MenuSection title={formatMessage(labels.teams)}>
+              {data?.data?.map(({ id, name }) => (
+                <MenuItem key={id} id={id}>
+                  <Row alignItems="center" gap>
+                    <Icon size="sm">
+                      <Users />
+                    </Icon>
+                    <Text wrap="nowrap">{name}</Text>
+                  </Row>
+                </MenuItem>
+              ))}
+            </MenuSection>
           </Menu>
-        )}
-      </Popup>
-    </PopupTrigger>
+        </Box>
+      </Popover>
+    </MenuTrigger>
   );
 }
-
-export default TeamsButton;

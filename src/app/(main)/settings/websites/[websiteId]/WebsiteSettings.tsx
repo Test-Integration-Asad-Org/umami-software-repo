@@ -1,15 +1,14 @@
-import { WebsiteContext } from 'app/(main)/websites/[websiteId]/WebsiteProvider';
-import Breadcrumb from 'components/common/Breadcrumb';
-import { useMessages } from 'components/hooks';
-import Icons from 'components/icons';
-import PageHeader from 'components/layout/PageHeader';
-import Link from 'next/link';
-import { Key, useContext, useState } from 'react';
-import { Button, Icon, Item, Tabs, Text, useToasts } from 'react-basics';
-import ShareUrl from './ShareUrl';
-import TrackingCode from './TrackingCode';
-import WebsiteData from './WebsiteData';
-import WebsiteEditForm from './WebsiteEditForm';
+import { useContext } from 'react';
+import { Icon, Tabs, TabList, Tab, TabPanel, Text } from '@umami/react-zen';
+import { WebsiteContext } from '@/app/(main)/websites/[websiteId]/WebsiteProvider';
+import { useMessages } from '@/components/hooks';
+import { Globe, Eye } from '@/components/icons';
+import { SectionHeader } from '@/components/common/SectionHeader';
+import { WebsiteShareForm } from './WebsiteShareForm';
+import { WebsiteTrackingCode } from './WebsiteTrackingCode';
+import { WebsiteData } from './WebsiteData';
+import { WebsiteEditForm } from './WebsiteEditForm';
+import { LinkButton } from '@/components/common/LinkButton';
 
 export function WebsiteSettings({
   websiteId,
@@ -19,52 +18,38 @@ export function WebsiteSettings({
   openExternal?: boolean;
 }) {
   const website = useContext(WebsiteContext);
-  const { formatMessage, labels, messages } = useMessages();
-  const [tab, setTab] = useState<Key>('details');
-  const { showToast } = useToasts();
-
-  const handleSave = () => {
-    showToast({ message: formatMessage(messages.saved), variant: 'success' });
-  };
-
-  const breadcrumb = (
-    <Breadcrumb
-      data={[
-        {
-          label: formatMessage(labels.websites),
-          url: website.teamId ? `/teams/${website.teamId}/settings/websites` : '/settings/websites',
-        },
-        {
-          label: website.name,
-        },
-      ]}
-    />
-  );
+  const { formatMessage, labels } = useMessages();
 
   return (
     <>
-      <PageHeader title={website?.name} icon={<Icons.Globe />} breadcrumb={breadcrumb}>
-        <Link href={`/websites/${websiteId}`} target={openExternal ? '_blank' : null}>
-          <Button variant="primary">
-            <Icon>
-              <Icons.ArrowRight />
-            </Icon>
-            <Text>{formatMessage(labels.view)}</Text>
-          </Button>
-        </Link>
-      </PageHeader>
-      <Tabs selectedKey={tab} onSelect={setTab} style={{ marginBottom: 30 }}>
-        <Item key="details">{formatMessage(labels.details)}</Item>
-        <Item key="tracking">{formatMessage(labels.trackingCode)}</Item>
-        <Item key="share">{formatMessage(labels.shareUrl)}</Item>
-        <Item key="data">{formatMessage(labels.data)}</Item>
+      <SectionHeader title={website?.name} icon={<Globe />}>
+        <LinkButton href={`/websites/${websiteId}`} target={openExternal ? '_blank' : null}>
+          <Icon>
+            <Eye />
+          </Icon>
+          <Text>{formatMessage(labels.view)}</Text>
+        </LinkButton>
+      </SectionHeader>
+      <Tabs>
+        <TabList>
+          <Tab id="details">{formatMessage(labels.details)}</Tab>
+          <Tab id="tracking">{formatMessage(labels.trackingCode)}</Tab>
+          <Tab id="share"> {formatMessage(labels.shareUrl)}</Tab>
+          <Tab id="manage">{formatMessage(labels.manage)}</Tab>
+        </TabList>
+        <TabPanel id="details" style={{ width: 500 }}>
+          <WebsiteEditForm websiteId={websiteId} />
+        </TabPanel>
+        <TabPanel id="tracking">
+          <WebsiteTrackingCode websiteId={websiteId} />
+        </TabPanel>
+        <TabPanel id="share" style={{ width: 500 }}>
+          <WebsiteShareForm websiteId={websiteId} shareId={website.shareId} />
+        </TabPanel>
+        <TabPanel id="manage">
+          <WebsiteData websiteId={websiteId} />
+        </TabPanel>
       </Tabs>
-      {tab === 'details' && <WebsiteEditForm websiteId={websiteId} onSave={handleSave} />}
-      {tab === 'tracking' && <TrackingCode websiteId={websiteId} />}
-      {tab === 'share' && <ShareUrl onSave={handleSave} />}
-      {tab === 'data' && <WebsiteData websiteId={websiteId} onSave={handleSave} />}
     </>
   );
 }
-
-export default WebsiteSettings;

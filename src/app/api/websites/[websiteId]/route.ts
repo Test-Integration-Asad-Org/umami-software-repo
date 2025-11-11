@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { canUpdateWebsite, canDeleteWebsite, canViewWebsite } from 'lib/auth';
-import { SHARE_ID_REGEX } from 'lib/constants';
-import { parseRequest } from 'lib/request';
-import { ok, json, unauthorized, serverError } from 'lib/response';
-import { deleteWebsite, getWebsite, updateWebsite } from 'queries';
+import { canUpdateWebsite, canDeleteWebsite, canViewWebsite } from '@/lib/auth';
+import { SHARE_ID_REGEX } from '@/lib/constants';
+import { parseRequest } from '@/lib/request';
+import { ok, json, unauthorized, serverError } from '@/lib/response';
+import { deleteWebsite, getWebsite, updateWebsite } from '@/queries';
 
 export async function GET(
   request: Request,
@@ -31,9 +31,9 @@ export async function POST(
   { params }: { params: Promise<{ websiteId: string }> },
 ) {
   const schema = z.object({
-    name: z.string(),
-    domain: z.string(),
-    shareId: z.string().regex(SHARE_ID_REGEX).nullable(),
+    name: z.string().optional(),
+    domain: z.string().optional(),
+    shareId: z.string().regex(SHARE_ID_REGEX).nullable().optional(),
   });
 
   const { auth, body, error } = await parseRequest(request, schema);

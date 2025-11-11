@@ -1,37 +1,46 @@
-import { Button, Modal, ModalTrigger, ActionForm } from 'react-basics';
+import { Button, Modal, DialogTrigger, Dialog, Column } from '@umami/react-zen';
 import { useRouter } from 'next/navigation';
-import { useLogin, useMessages, useModified, useTeams, useTeamUrl } from 'components/hooks';
-import WebsiteDeleteForm from './WebsiteDeleteForm';
-import WebsiteResetForm from './WebsiteResetForm';
-import WebsiteTransferForm from './WebsiteTransferForm';
-import { ROLES } from 'lib/constants';
+import {
+  useLoginQuery,
+  useMessages,
+  useModified,
+  useUserTeamsQuery,
+  useNavigation,
+} from '@/components/hooks';
+import { WebsiteDeleteForm } from './WebsiteDeleteForm';
+import { WebsiteResetForm } from './WebsiteResetForm';
+import { WebsiteTransferForm } from './WebsiteTransferForm';
+import { ActionForm } from '@/components/common/ActionForm';
+import { ROLES } from '@/lib/constants';
 
 export function WebsiteData({ websiteId, onSave }: { websiteId: string; onSave?: () => void }) {
   const { formatMessage, labels, messages } = useMessages();
-  const { user } = useLogin();
+  const { user } = useLoginQuery();
   const { touch } = useModified();
-  const { teamId, renderTeamUrl } = useTeamUrl();
+  const { teamId, renderUrl } = useNavigation();
   const router = useRouter();
-  const { result } = useTeams(user.id);
+  const { data: teams } = useUserTeamsQuery(user.id);
+
   const canTransferWebsite =
     (
-      !teamId &&
-      result.data.filter(({ teamUser }) =>
-        teamUser.find(
-          ({ role, userId }) =>
-            [ROLES.teamOwner, ROLES.teamManager].includes(role) && userId === user.id,
-        ),
-      )
+      (!teamId &&
+        teams?.data?.filter(({ teamUser }) =>
+          teamUser.find(
+            ({ role, userId }) =>
+              [ROLES.teamOwner, ROLES.teamManager].includes(role) && userId === user.id,
+          ),
+        )) ||
+      []
     ).length > 0 ||
     (teamId &&
-      !!result?.data
+      !!teams?.data
         ?.find(({ id }) => id === teamId)
         ?.teamUser.find(({ role, userId }) => role === ROLES.teamOwner && userId === user.id));
 
   const handleSave = () => {
     touch('websites');
     onSave?.();
-    router.push(renderTeamUrl(`/settings/websites`));
+    router.push(renderUrl(`/settings/websites`));
   };
 
   const handleReset = async () => {
@@ -39,52 +48,56 @@ export function WebsiteData({ websiteId, onSave }: { websiteId: string; onSave?:
   };
 
   return (
-    <>
+    <Column gap="6">
       <ActionForm
         label={formatMessage(labels.transferWebsite)}
         description={formatMessage(messages.transferWebsite)}
       >
-        <ModalTrigger disabled={!canTransferWebsite}>
-          <Button variant="secondary" disabled={!canTransferWebsite}>
-            {formatMessage(labels.transfer)}
-          </Button>
-          <Modal title={formatMessage(labels.transferWebsite)}>
-            {(close: () => void) => (
-              <WebsiteTransferForm websiteId={websiteId} onSave={handleSave} onClose={close} />
-            )}
+        <DialogTrigger>
+          <Button isDisabled={!canTransferWebsite}>{formatMessage(labels.transfer)}</Button>
+          <Modal>
+            <Dialog title={formatMessage(labels.transferWebsite)} style={{ width: 400 }}>
+              {({ close }) => (
+                <WebsiteTransferForm websiteId={websiteId} onSave={handleSave} onClose={close} />
+              )}
+            </Dialog>
           </Modal>
-        </ModalTrigger>
+        </DialogTrigger>
       </ActionForm>
+
       <ActionForm
         label={formatMessage(labels.resetWebsite)}
         description={formatMessage(messages.resetWebsiteWarning)}
       >
-        <ModalTrigger>
-          <Button variant="secondary">{formatMessage(labels.reset)}</Button>
-          <Modal title={formatMessage(labels.resetWebsite)}>
-            {(close: () => void) => (
-              <WebsiteResetForm websiteId={websiteId} onSave={handleReset} onClose={close} />
-            )}
+        <DialogTrigger>
+          <Button>{formatMessage(labels.reset)}</Button>
+          <Modal>
+            <Dialog title={formatMessage(labels.resetWebsite)} style={{ width: 400 }}>
+              {({ close }) => (
+                <WebsiteResetForm websiteId={websiteId} onSave={handleReset} onClose={close} />
+              )}
+            </Dialog>
           </Modal>
-        </ModalTrigger>
+        </DialogTrigger>
       </ActionForm>
+
       <ActionForm
         label={formatMessage(labels.deleteWebsite)}
         description={formatMessage(messages.deleteWebsiteWarning)}
       >
-        <ModalTrigger>
+        <DialogTrigger>
           <Button data-test="button-delete" variant="danger">
             {formatMessage(labels.delete)}
           </Button>
-          <Modal title={formatMessage(labels.deleteWebsite)}>
-            {(close: () => void) => (
-              <WebsiteDeleteForm websiteId={websiteId} onSave={handleSave} onClose={close} />
-            )}
+          <Modal>
+            <Dialog title={formatMessage(labels.deleteWebsite)} style={{ width: 400 }}>
+              {({ close }) => (
+                <WebsiteDeleteForm websiteId={websiteId} onSave={handleSave} onClose={close} />
+              )}
+            </Dialog>
           </Modal>
-        </ModalTrigger>
+        </DialogTrigger>
       </ActionForm>
-    </>
+    </Column>
   );
 }
-
-export default WebsiteData;

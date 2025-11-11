@@ -1,17 +1,20 @@
+import { Row, Grid, Text } from '@umami/react-zen';
 import { format, startOfDay, addHours } from 'date-fns';
-import { useLocale, useMessages, useWebsiteSessionsWeekly } from 'components/hooks';
-import { LoadingPanel } from 'components/common/LoadingPanel';
-import { getDayOfWeekAsDate } from 'lib/date';
-import styles from './SessionsWeekly.module.css';
-import classNames from 'classnames';
-import { TooltipPopup } from 'react-basics';
+import { useLocale, useMessages, useWebsiteSessionsWeeklyQuery } from '@/components/hooks';
+import { LoadingPanel } from '@/components/common/LoadingPanel';
+import { getDayOfWeekAsDate } from '@/lib/date';
+import { Focusable, Tooltip, TooltipTrigger } from '@umami/react-zen';
 
 export function SessionsWeekly({ websiteId }: { websiteId: string }) {
-  const { data, ...props } = useWebsiteSessionsWeekly(websiteId);
+  const { data, isLoading, error } = useWebsiteSessionsWeeklyQuery(websiteId);
   const { dateLocale } = useLocale();
   const { labels, formatMessage } = useMessages();
+  const { weekStartsOn } = dateLocale.options;
+  const daysOfWeek = Array(7)
+    .fill(weekStartsOn)
+    .map((d, i) => (d + i) % 7);
 
-  const [, max] = data
+  const [, max = 1] = data
     ? data.reduce((arr: number[], hours: number[], index: number) => {
         const min = Math.min(...hours);
         const max = Math.max(...hours);
@@ -33,51 +36,79 @@ export function SessionsWeekly({ websiteId }: { websiteId: string }) {
     : [];
 
   return (
-    <LoadingPanel {...(props as any)} data={data}>
-      <div key={data} className={styles.week}>
-        <div className={styles.day}>
-          <div className={styles.header}>&nbsp;</div>
-          {Array(24)
-            .fill(null)
-            .map((_, i) => {
-              const label = format(addHours(startOfDay(new Date()), i), 'haaa');
+    <LoadingPanel data={data} isLoading={isLoading} error={error}>
+      <Grid columns="repeat(8, 1fr)" gap>
+        {data && (
+          <>
+            <Grid rows="repeat(25, 20px)" gap="1">
+              <Row>&nbsp;</Row>
+              {Array(24)
+                .fill(null)
+                .map((_, i) => {
+                  const label = format(addHours(startOfDay(new Date()), i), 'p', {
+                    locale: dateLocale,
+                  })
+                    .replace(/\D00 ?/, '')
+                    .toLowerCase();
+                  return (
+                    <Row key={i} justifyContent="flex-end">
+                      <Text color="muted" weight="bold">
+                        {label}
+                      </Text>
+                    </Row>
+                  );
+                })}
+            </Grid>
+            {daysOfWeek.map((index: number) => {
+              const day = data[index];
               return (
-                <div key={i} className={styles.hour}>
-                  {label}
-                </div>
+                <Grid
+                  rows="repeat(24, 20px)"
+                  justifyContent="center"
+                  alignItems="center"
+                  key={index}
+                  gap="1"
+                >
+                  <Row alignItems="center" justifyContent="center" marginBottom="3">
+                    <Text weight="bold" align="center">
+                      {format(getDayOfWeekAsDate(index), 'EEE', { locale: dateLocale })}
+                    </Text>
+                  </Row>
+                  {day?.map((count: number, j) => {
+                    const pct = max ? count / max : 0;
+                    return (
+                      <TooltipTrigger key={j} delay={0} isDisabled={count <= 0}>
+                        <Focusable>
+                          <Row
+                            alignItems="center"
+                            justifyContent="center"
+                            backgroundColor="2"
+                            width="20px"
+                            height="20px"
+                            borderRadius="full"
+                            style={{ margin: '0 auto' }}
+                          >
+                            <Row
+                              backgroundColor="primary"
+                              width="20px"
+                              height="20px"
+                              borderRadius="full"
+                              style={{ opacity: pct, transform: `scale(${pct})` }}
+                            />
+                          </Row>
+                        </Focusable>
+                        <Tooltip placement="right">{`${formatMessage(
+                          labels.visitors,
+                        )}: ${count}`}</Tooltip>
+                      </TooltipTrigger>
+                    );
+                  })}
+                </Grid>
               );
             })}
-        </div>
-        {data?.map((day: number[], index: number) => {
-          return (
-            <div key={index} className={styles.day}>
-              <div className={styles.header}>
-                {format(getDayOfWeekAsDate(index), 'EEE', { locale: dateLocale })}
-              </div>
-              {day?.map((hour: number, n) => {
-                const pct = hour / max;
-                return (
-                  <div key={n} className={classNames(styles.cell)}>
-                    {hour > 0 && (
-                      <TooltipPopup
-                        label={`${formatMessage(labels.visitors)}: ${hour}`}
-                        position="right"
-                      >
-                        <div
-                          className={styles.block}
-                          style={{ opacity: pct, transform: `scale(${pct})` }}
-                        />
-                      </TooltipPopup>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          );
-        })}
-      </div>
+          </>
+        )}
+      </Grid>
     </LoadingPanel>
   );
 }
-
-export default SessionsWeekly;

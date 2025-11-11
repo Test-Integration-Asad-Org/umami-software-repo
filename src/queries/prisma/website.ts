@@ -1,9 +1,9 @@
 import { Prisma, Website } from '@prisma/client';
-import { getClient } from '@umami/redis-client';
-import prisma from 'lib/prisma';
-import { PageResult, PageParams } from 'lib/types';
+import redis from '@/lib/redis';
+import prisma from '@/lib/prisma';
+import { PageResult, QueryFilters } from '@/lib/types';
 import WebsiteFindManyArgs = Prisma.WebsiteFindManyArgs;
-import { ROLES } from 'lib/constants';
+import { ROLES } from '@/lib/constants';
 
 async function findWebsite(criteria: Prisma.WebsiteFindUniqueArgs): Promise<Website> {
   return prisma.client.website.findUnique(criteria);
@@ -28,9 +28,9 @@ export async function getSharedWebsite(shareId: string) {
 
 export async function getWebsites(
   criteria: WebsiteFindManyArgs,
-  pageParams: PageParams,
+  filters: QueryFilters,
 ): Promise<PageResult<Website[]>> {
-  const { search } = pageParams;
+  const { search } = filters;
 
   const where: Prisma.WebsiteWhereInput = {
     ...criteria.where,
@@ -43,7 +43,7 @@ export async function getWebsites(
     deletedAt: null,
   };
 
-  return prisma.pagedQuery('website', { ...criteria, where }, pageParams);
+  return prisma.pagedQuery('website', { ...criteria, where }, filters);
 }
 
 export async function getAllWebsites(userId: string) {
@@ -90,7 +90,7 @@ export async function getAllUserWebsitesIncludingTeamOwner(userId: string) {
 
 export async function getUserWebsites(
   userId: string,
-  filters?: PageParams,
+  filters?: QueryFilters,
 ): Promise<PageResult<Website[]>> {
   return getWebsites(
     {
@@ -115,7 +115,7 @@ export async function getUserWebsites(
 
 export async function getTeamWebsites(
   teamId: string,
-  filters?: PageParams,
+  filters?: QueryFilters,
 ): Promise<PageResult<Website[]>> {
   return getWebsites(
     {
@@ -182,9 +182,7 @@ export async function resetWebsite(
     }),
   ]).then(async data => {
     if (cloudMode) {
-      const redis = getClient();
-
-      await redis.set(`website:${websiteId}`, data[3]);
+      await redis.client.set(`website:${websiteId}`, data[3]);
     }
 
     return data;
@@ -227,9 +225,7 @@ export async function deleteWebsite(
         }),
   ]).then(async data => {
     if (cloudMode) {
-      const redis = getClient();
-
-      await redis.del(`website:${websiteId}`);
+      await redis.client.del(`website:${websiteId}`);
     }
 
     return data;

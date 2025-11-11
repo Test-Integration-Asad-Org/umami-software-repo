@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { parseRequest } from 'lib/request';
-import { json, badRequest } from 'lib/response';
-import { getUser, updateUser } from 'queries/prisma/user';
-import { checkPassword, hashPassword } from 'next-basics';
+import { checkPassword, hashPassword } from '@/lib/auth';
+import { parseRequest } from '@/lib/request';
+import { json, badRequest } from '@/lib/response';
+import { getUser, updateUser } from '@/queries/prisma/user';
 
 export async function POST(request: Request) {
   const schema = z.object({

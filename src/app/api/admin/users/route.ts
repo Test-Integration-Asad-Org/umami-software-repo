@@ -1,13 +1,14 @@
 import { z } from 'zod';
-import { parseRequest } from 'lib/request';
-import { json, unauthorized } from 'lib/response';
-import { pagingParams } from 'lib/schema';
-import { canViewUsers } from 'lib/auth';
-import { getUsers } from 'queries/prisma/user';
+import { parseRequest } from '@/lib/request';
+import { json, unauthorized } from '@/lib/response';
+import { pagingParams, searchParams } from '@/lib/schema';
+import { canViewUsers } from '@/lib/auth';
+import { getUsers } from '@/queries/prisma/user';
 
 export async function GET(request: Request) {
   const schema = z.object({
     ...pagingParams,
+    ...searchParams,
   });
 
   const { auth, query, error } = await parseRequest(request, schema);
@@ -30,6 +31,12 @@ export async function GET(request: Request) {
             },
           },
         },
+      },
+      omit: {
+        password: true,
+      },
+      orderBy: {
+        createdAt: 'desc',
       },
     },
     query,

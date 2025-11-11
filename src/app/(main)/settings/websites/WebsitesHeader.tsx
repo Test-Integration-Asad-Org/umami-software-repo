@@ -1,14 +1,14 @@
-import { useMessages } from 'components/hooks';
-import PageHeader from 'components/layout/PageHeader';
-import WebsiteAddButton from './WebsiteAddButton';
+import { useMessages, useNavigation } from '@/components/hooks';
+import { WebsiteAddButton } from './WebsiteAddButton';
+import { PageHeader } from '@/components/common/PageHeader';
 
 export interface WebsitesHeaderProps {
-  teamId?: string;
   allowCreate?: boolean;
 }
 
-export function WebsitesHeader({ teamId, allowCreate = true }: WebsitesHeaderProps) {
+export function WebsitesHeader({ allowCreate = true }: WebsitesHeaderProps) {
   const { formatMessage, labels } = useMessages();
+  const { teamId } = useNavigation();
 
   return (
     <PageHeader title={formatMessage(labels.websites)}>
@@ -16,5 +16,3 @@ export function WebsitesHeader({ teamId, allowCreate = true }: WebsitesHeaderPro
     </PageHeader>
   );
 }
-
-export default WebsitesHeader;

@@ -1,8 +1,8 @@
 /* eslint-disable no-console */
-require('dotenv').config();
-const fse = require('fs-extra');
-const path = require('path');
-const del = require('del');
+import 'dotenv/config';
+import fse from 'fs-extra';
+import path from 'node:path';
+import del from 'del';
 
 function getDatabaseType(url = process.env.DATABASE_URL) {
   const type = process.env.DATABASE_TYPE || (url && url.split(':')[0]);
@@ -22,8 +22,8 @@ if (!databaseType || !['mysql', 'postgresql'].includes(databaseType)) {
 
 console.log(`Database type detected: ${databaseType}`);
 
-const src = path.resolve(__dirname, `../db/${databaseType}`);
-const dest = path.resolve(__dirname, '../prisma');
+const src = path.resolve(process.cwd(), `db/${databaseType}`);
+const dest = path.resolve(process.cwd(), 'prisma');
 
 del.sync(dest);
 

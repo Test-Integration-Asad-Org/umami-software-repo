@@ -12,12 +12,14 @@ node_modules
 /.next/
 /out/
 /prisma/
+/src/generated/
 
 # production
 /build
 /public/script.js
 /geo
 /dist
+src/generated/prisma/
 
 # misc
 .DS_Store

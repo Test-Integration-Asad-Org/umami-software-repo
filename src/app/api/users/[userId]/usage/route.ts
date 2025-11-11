@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { json, unauthorized } from 'lib/response';
-import { getAllUserWebsitesIncludingTeamOwner } from 'queries/prisma/website';
-import { getEventUsage } from 'queries/analytics/events/getEventUsage';
-import { getEventDataUsage } from 'queries/analytics/events/getEventDataUsage';
-import { parseRequest } from 'lib/request';
+import { json, unauthorized } from '@/lib/response';
+import { getAllUserWebsitesIncludingTeamOwner } from '@/queries/prisma/website';
+import { getEventUsage } from '@/queries/sql/events/getEventUsage';
+import { getEventDataUsage } from '@/queries/sql/events/getEventDataUsage';
+import { parseRequest, getQueryFilters } from '@/lib/request';
 
 export async function GET(request: Request, { params }: { params: Promise<{ userId: string }> }) {
   const schema = z.object({
@@ -22,17 +22,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ user
   }
 
   const { userId } = await params;
-  const { startAt, endAt } = query;
-
-  const startDate = new Date(+startAt);
-  const endDate = new Date(+endAt);
+  const filters = await getQueryFilters(query);
 
   const websites = await getAllUserWebsitesIncludingTeamOwner(userId);
 
   const websiteIds = websites.map(a => a.id);
 
-  const websiteEventUsage = await getEventUsage(websiteIds, startDate, endDate);
-  const eventDataUsage = await getEventDataUsage(websiteIds, startDate, endDate);
+  const websiteEventUsage = await getEventUsage(websiteIds, filters);
+  const eventDataUsage = await getEventDataUsage(websiteIds, filters);
 
   const websiteUsage = websites.map(a => ({
     websiteId: a.id,

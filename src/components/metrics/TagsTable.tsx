@@ -1,7 +1,7 @@
-import MetricsTable, { MetricsTableProps } from './MetricsTable';
-import FilterLink from 'components/common/FilterLink';
-import { useMessages } from 'components/hooks';
-import { Flexbox } from 'react-basics';
+import { MetricsTable, MetricsTableProps } from './MetricsTable';
+import { FilterLink } from '@/components/common/FilterLink';
+import { useMessages } from '@/components/hooks';
+import { Flexbox } from '@umami/react-zen';
 
 export function TagsTable(props: MetricsTableProps) {
   const { formatMessage, labels } = useMessages();
@@ -26,5 +26,3 @@ export function TagsTable(props: MetricsTableProps) {
     </>
   );
 }
-
-export default TagsTable;

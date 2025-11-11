@@ -1,59 +1,108 @@
-import { useDateRange, useLocale } from 'components/hooks';
+import {
+  Button,
+  Icon,
+  Row,
+  Text,
+  Select,
+  ListItem,
+  TooltipTrigger,
+  Tooltip,
+} from '@umami/react-zen';
 import { isAfter } from 'date-fns';
-import { getOffsetDateRange } from 'lib/date';
-import { Button, Icon, Icons } from 'react-basics';
-import DateFilter from './DateFilter';
-import styles from './WebsiteDateFilter.module.css';
-import { DateRange } from 'lib/types';
+import { Chevron, Close, Compare } from '@/components/icons';
+import { useDateRange, useMessages, useNavigation } from '@/components/hooks';
+import { DateFilter } from './DateFilter';
+import { ExportButton } from '@/components/input/ExportButton';
 
 export function WebsiteDateFilter({
   websiteId,
   showAllTime = true,
+  showButtons = true,
+  allowCompare,
 }: {
   websiteId: string;
+  compare?: string;
   showAllTime?: boolean;
+  showButtons?: boolean;
+  allowCompare?: boolean;
 }) {
-  const { dir } = useLocale();
-  const { dateRange, saveDateRange } = useDateRange(websiteId);
-  const { value, startDate, endDate, offset } = dateRange;
-  const disableForward =
-    value === 'all' || isAfter(getOffsetDateRange(dateRange, 1).startDate, new Date());
+  const { dateRange } = useDateRange(websiteId);
+  const { value, startDate, endDate } = dateRange;
+  const { formatMessage, labels } = useMessages();
+  const {
+    router,
+    updateParams,
+    query: { compare, offset = 0 },
+  } = useNavigation();
+  const isAllTime = value === 'all';
+  const isCustomRange = value.startsWith('range');
 
-  const handleChange = (value: string | DateRange) => {
-    saveDateRange(value);
+  const disableForward = value === 'all' || isAfter(endDate, new Date());
+
+  const handleChange = (date: string) => {
+    router.push(updateParams({ date, offset: undefined }));
   };
 
   const handleIncrement = (increment: number) => {
-    saveDateRange(getOffsetDateRange(dateRange, increment));
+    router.push(updateParams({ offset: +offset + increment }));
+  };
+
+  const handleSelect = (compare: any) => {
+    router.push(updateParams({ compare }));
+  };
+
+  const handleCompare = () => {
+    router.push(updateParams({ compare: compare ? undefined : 'prev' }));
   };
 
   return (
-    <div className={styles.container}>
+    <Row gap>
+      {showButtons && !isAllTime && !isCustomRange && (
+        <Row gap="1">
+          <Button onPress={() => handleIncrement(-1)} variant="outline">
+            <Icon rotate={180}>
+              <Chevron />
+            </Icon>
+          </Button>
+          <Button onPress={() => handleIncrement(1)} variant="outline" isDisabled={disableForward}>
+            <Icon>
+              <Chevron />
+            </Icon>
+          </Button>
+        </Row>
+      )}
       <DateFilter
-        className={styles.dropdown}
         value={value}
         startDate={startDate}
         endDate={endDate}
-        offset={offset}
         onChange={handleChange}
         showAllTime={showAllTime}
+        renderDate={+offset !== 0}
       />
-      {value !== 'all' && !value.startsWith('range') && (
-        <div className={styles.buttons}>
-          <Button onClick={() => handleIncrement(-1)}>
-            <Icon rotate={dir === 'rtl' ? 270 : 90}>
-              <Icons.ChevronDown />
-            </Icon>
-          </Button>
-          <Button onClick={() => handleIncrement(1)} disabled={disableForward}>
-            <Icon rotate={dir === 'rtl' ? 90 : 270}>
-              <Icons.ChevronDown />
-            </Icon>
-          </Button>
-        </div>
+      {!isAllTime && compare && (
+        <Row alignItems="center" gap>
+          <Text weight="bold">VS</Text>
+          <Row width="200px">
+            <Select
+              value={compare}
+              onChange={handleSelect}
+              popoverProps={{ style: { width: 200 } }}
+            >
+              <ListItem id="prev">{formatMessage(labels.previousPeriod)}</ListItem>
+              <ListItem id="yoy">{formatMessage(labels.previousYear)}</ListItem>
+            </Select>
+          </Row>
+        </Row>
       )}
-    </div>
+      {!isAllTime && allowCompare && (
+        <TooltipTrigger delay={0}>
+          <Button variant="quiet" onPress={handleCompare}>
+            <Icon fillColor>{compare ? <Close /> : <Compare />}</Icon>
+          </Button>
+          <Tooltip>{formatMessage(compare ? labels.cancel : labels.compareDates)}</Tooltip>
+        </TooltipTrigger>
+      )}
+      <ExportButton websiteId={websiteId} />
+    </Row>
   );
 }
-
-export default WebsiteDateFilter;

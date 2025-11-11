@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 export const CURRENT_VERSION = process.env.currentVersion;
 export const AUTH_TOKEN = 'umami.auth';
 export const LOCALE_CONFIG = 'umami.locale';
@@ -12,28 +11,32 @@ export const HOMEPAGE_URL = 'https://umami.is';
 export const REPO_URL = 'https://github.com/umami-software/umami';
 export const UPDATES_URL = 'https://api.umami.is/v1/updates';
 export const TELEMETRY_PIXEL = 'https://i.umami.is/a.png';
+export const FAVICON_URL = 'https://icons.duckduckgo.com/ip3/{{domain}}.ico';
 
-export const DEFAULT_LOCALE = process.env.defaultLocale || 'en-US';
+export const DEFAULT_LOCALE = 'en-US';
 export const DEFAULT_THEME = 'light';
 export const DEFAULT_ANIMATION_DURATION = 300;
-export const DEFAULT_DATE_RANGE = '24hour';
+export const DEFAULT_DATE_RANGE_VALUE = '24hour';
 export const DEFAULT_WEBSITE_LIMIT = 10;
 export const DEFAULT_RESET_DATE = '2000-01-01';
-export const DEFAULT_PAGE_SIZE = 10;
+export const DEFAULT_PAGE_SIZE = 20;
 export const DEFAULT_DATE_COMPARE = 'prev';
 
 export const REALTIME_RANGE = 30;
 export const REALTIME_INTERVAL = 10000;
 
-export const FILTER_COMBINED = 'filter-combined';
-export const FILTER_RAW = 'filter-raw';
-export const FILTER_DAY = 'filter-day';
-export const FILTER_RANGE = 'filter-range';
-export const FILTER_REFERRERS = 'filter-referrers';
-export const FILTER_PAGES = 'filter-pages';
-
 export const UNIT_TYPES = ['year', 'month', 'hour', 'day', 'minute'];
-export const EVENT_COLUMNS = ['url', 'entry', 'exit', 'referrer', 'title', 'query', 'event', 'tag'];
+export const EVENT_COLUMNS = [
+  'path',
+  'entry',
+  'exit',
+  'referrer',
+  'title',
+  'query',
+  'event',
+  'tag',
+  'host',
+];
 
 export const SESSION_COLUMNS = [
   'browser',
@@ -42,34 +45,39 @@ export const SESSION_COLUMNS = [
   'screen',
   'language',
   'country',
-  'region',
   'city',
-  'host',
+  'region',
 ];
 
+export const FILTER_GROUPS = {
+  segment: 'segment',
+  cohort: 'cohort',
+};
+
 export const FILTER_COLUMNS = {
-  url: 'url_path',
+  path: 'url_path',
   entry: 'url_path',
   exit: 'url_path',
   referrer: 'referrer_domain',
-  host: 'hostname',
+  hostname: 'hostname',
   title: 'page_title',
   query: 'url_query',
   os: 'os',
   browser: 'browser',
   device: 'device',
   country: 'country',
-  region: 'subdivision1',
+  region: 'region',
   city: 'city',
   language: 'language',
   event: 'event_name',
   tag: 'tag',
+  eventType: 'event_type',
 };
 
 export const COLLECTION_TYPE = {
   event: 'event',
   identify: 'identify',
-};
+} as const;
 
 export const EVENT_TYPE = {
   pageView: 1,
@@ -101,40 +109,12 @@ export const OPERATORS = {
   after: 'af',
 } as const;
 
-export const OPERATOR_PREFIXES = {
-  [OPERATORS.equals]: '',
-  [OPERATORS.notEquals]: '!',
-  [OPERATORS.contains]: '~',
-  [OPERATORS.doesNotContain]: '!~',
-};
-
 export const DATA_TYPES = {
   [DATA_TYPE.string]: 'string',
   [DATA_TYPE.number]: 'number',
   [DATA_TYPE.boolean]: 'boolean',
   [DATA_TYPE.date]: 'date',
   [DATA_TYPE.array]: 'array',
-};
-
-export const REPORT_TYPES = {
-  funnel: 'funnel',
-  goals: 'goals',
-  insights: 'insights',
-  retention: 'retention',
-  utm: 'utm',
-  journey: 'journey',
-  revenue: 'revenue',
-} as const;
-
-export const REPORT_PARAMETERS = {
-  fields: 'fields',
-  filters: 'filters',
-  groups: 'groups',
-} as const;
-
-export const KAFKA_TOPIC = {
-  event: 'event',
-  eventData: 'event_data',
 } as const;
 
 export const ROLES = {
@@ -195,33 +175,17 @@ export const ROLE_PERMISSIONS = {
 export const THEME_COLORS = {
   light: {
     primary: '#2680eb',
-    gray50: '#ffffff',
-    gray75: '#fafafa',
-    gray100: '#f5f5f5',
-    gray200: '#eaeaea',
-    gray300: '#e1e1e1',
-    gray400: '#cacaca',
-    gray500: '#b3b3b3',
-    gray600: '#8e8e8e',
-    gray700: '#6e6e6e',
-    gray800: '#4b4b4b',
-    gray900: '#2c2c2c',
+    text: '#838383',
+    line: '#d9d9d9',
+    fill: '#f9f9f9',
   },
   dark: {
     primary: '#2680eb',
-    gray50: '#252525',
-    gray75: '#2f2f2f',
-    gray100: '#323232',
-    gray200: '#3e3e3e',
-    gray300: '#4a4a4a',
-    gray400: '#5a5a5a',
-    gray500: '#6e6e6e',
-    gray600: '#909090',
-    gray700: '#b9b9b9',
-    gray800: '#e3e3e3',
-    gray900: '#ffffff',
+    text: '#7b7b7b',
+    line: '#3a3a3a',
+    fill: '#191919',
   },
-};
+} as const;
 
 export const CHART_COLORS = [
   '#2680eb',
@@ -240,13 +204,7 @@ export const CHART_COLORS = [
 
 export const DOMAIN_REGEX =
   /^(localhost(:[1-9]\d{0,4})?|((?=[a-z0-9-_]{1,63}\.)(xn--)?[a-z0-9-_]+(-[a-z0-9-_]+)*\.)+(xn--)?[a-z0-9-_]{2,63})$/;
-export const SHARE_ID_REGEX = /^[a-zA-Z0-9]{8,16}$/;
-export const UUID_REGEX =
-  /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/;
-export const HOSTNAME_REGEX =
-  /^(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-_]*[a-zA-Z0-9])\.)*([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9-_]*[A-Za-z0-9])$/;
-export const IP_REGEX =
-  /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$|^(?:(?:[0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,7}:|(?:[0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|(?:[0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|(?:[0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|(?:[0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:(?:(:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]+|::(ffff(:0{1,4})?:)?((25[0-5]|(2[0-4]|1?[0-9])?[0-9])\.){3}(25[0-5]|(2[0-4]|1?[0-9])?[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1?[0-9])?[0-9])\.){3}(25[0-5]|(2[0-4]|1?[0-9])?[0-9]))$/;
+export const SHARE_ID_REGEX = /^[a-zA-Z0-9]{8,50}$/;
 export const DATETIME_REGEX =
   /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{3}(Z|\+[0-9]{2}:[0-9]{2})?)?$/;
 
@@ -291,7 +249,7 @@ export const OS_NAMES = {
   'Mac OS': 'macOS',
   'Sun OS': 'SunOS',
   'Windows 10': 'Windows 10/11',
-};
+} as const;
 
 export const BROWSERS = {
   android: 'Android',
@@ -322,7 +280,7 @@ export const BROWSERS = {
   silk: 'Silk',
   searchbot: 'Searchbot',
   yandexbrowser: 'Yandex',
-};
+} as const;
 
 export const IP_ADDRESS_HEADERS = [
   'cf-connecting-ip',
@@ -336,6 +294,98 @@ export const IP_ADDRESS_HEADERS = [
   'x-forwarded',
   'forwarded',
   'x-appengine-user-ip',
+];
+
+export const SOCIAL_DOMAINS = [
+  'facebook.com',
+  'fb.com',
+  'instagram.com',
+  'ig.com',
+  'twitter.com',
+  't.co',
+  'x.com',
+  'linkedin.',
+  'tiktok.',
+  'reddit.',
+  'threads.net',
+  'bsky.app',
+  'news.ycombinator.com',
+  'snapchat.',
+  'pinterest.',
+];
+
+export const SEARCH_DOMAINS = [
+  'google.',
+  'bing.com',
+  'msn.com',
+  'duckduckgo.com',
+  'search.brave.com',
+  'yandex.',
+  'baidu.com',
+  'ecosia.org',
+  'chatgpt.com',
+  'perplexity.ai',
+];
+
+export const SHOPPING_DOMAINS = [
+  'amazon.',
+  'ebay.com',
+  'walmart.com',
+  'alibab.com',
+  'aliexpress.com',
+  'etsy.com',
+  'bestbuy.com',
+  'target.com',
+  'newegg.com',
+];
+
+export const EMAIL_DOMAINS = [
+  'gmail.',
+  'mail.yahoo.',
+  'outlook.',
+  'hotmail.',
+  'protonmail.',
+  'proton.me',
+];
+
+export const VIDEO_DOMAINS = ['youtube.', 'twitch.'];
+
+export const PAID_AD_PARAMS = [
+  'utm_source=google',
+  'gclid=',
+  'fbclid=',
+  'msclkid=',
+  'dclid=',
+  'twclid=',
+  'li_fat_id=',
+  'epik=',
+  'ttclid=',
+  'scid=',
+  'aid=',
+  'pc_id=',
+  'ad_id=',
+  'rdt_cid=',
+  'ob_click_id=',
+  'utm_medium=cpc',
+  'utm_medium=paid',
+  'utm_medium=paid_social',
+];
+
+export const GROUPED_DOMAINS = [
+  { name: 'Google', domain: 'google.com', match: 'google.' },
+  { name: 'Facebook', domain: 'facebook.com', match: 'facebook.' },
+  { name: 'Reddit', domain: 'reddit.com', match: 'reddit.' },
+  { name: 'LinkedIn', domain: 'linkedin.com', match: 'linkedin.' },
+  { name: 'GitHub', domain: 'github.com', match: 'github.' },
+  { name: 'Hacker News', domain: 'news.ycombinator.com', match: 'news.ycombinator.com' },
+  { name: 'Bing', domain: 'bing.com', match: 'bing.' },
+  { name: 'Brave', domain: 'brave.com', match: 'brave.' },
+  { name: 'DuckDuckGo', domain: 'duckduckgo.com', match: 'duckduckgo.' },
+  { name: 'Twitter', domain: 'twitter.com', match: ['twitter.', 't.co', 'x.com'] },
+  { name: 'Instagram', domain: 'instagram.com', match: ['instagram.', 'ig.com'] },
+  { name: 'Snapchat', domain: 'snapchat.com', match: 'snapchat.' },
+  { name: 'Pinterest', domain: 'pinterest.com', match: 'pinterest.' },
+  { name: 'ChatGPT', domain: 'chatgpt.com', match: 'chatgpt.' },
 ];
 
 export const MAP_FILE = '/datamaps.world.json';
@@ -590,3 +640,56 @@ export const ISO_COUNTRIES = {
   ZWE: 'ZW',
   XKX: 'XK',
 };
+
+export const CURRENCIES = [
+  { id: 'USD', name: 'US Dollar' },
+  { id: 'EUR', name: 'Euro' },
+  { id: 'GBP', name: 'British Pound' },
+  { id: 'JPY', name: 'Japanese Yen' },
+  { id: 'CNY', name: 'Chinese Renminbi (Yuan)' },
+  { id: 'CAD', name: 'Canadian Dollar' },
+  { id: 'HKD', name: 'Hong Kong Dollar' },
+  { id: 'AUD', name: 'Australian Dollar' },
+  { id: 'SGD', name: 'Singapore Dollar' },
+  { id: 'CHF', name: 'Swiss Franc' },
+  { id: 'SEK', name: 'Swedish Krona' },
+  { id: 'PLN', name: 'Polish Złoty' },
+  { id: 'NOK', name: 'Norwegian Krone' },
+  { id: 'DKK', name: 'Danish Krone' },
+  { id: 'NZD', name: 'New Zealand Dollar' },
+  { id: 'ZAR', name: 'South African Rand' },
+  { id: 'MXN', name: 'Mexican Peso' },
+  { id: 'THB', name: 'Thai Baht' },
+  { id: 'HUF', name: 'Hungarian Forint' },
+  { id: 'MYR', name: 'Malaysian Ringgit' },
+  { id: 'INR', name: 'Indian Rupee' },
+  { id: 'KRW', name: 'South Korean Won' },
+  { id: 'BRL', name: 'Brazilian Real' },
+  { id: 'TRY', name: 'Turkish Lira' },
+  { id: 'CZK', name: 'Czech Koruna' },
+  { id: 'ILS', name: 'Israeli New Shekel' },
+  { id: 'RUB', name: 'Russian Ruble' },
+  { id: 'AED', name: 'United Arab Emirates Dirham' },
+  { id: 'IDR', name: 'Indonesian Rupiah' },
+  { id: 'PHP', name: 'Philippine Peso' },
+  { id: 'RON', name: 'Romanian Leu' },
+  { id: 'COP', name: 'Colombian Peso' },
+  { id: 'SAR', name: 'Saudi Riyal' },
+  { id: 'ARS', name: 'Argentine Peso' },
+  { id: 'VND', name: 'Vietnamese Dong' },
+  { id: 'CLP', name: 'Chilean Peso' },
+  { id: 'EGP', name: 'Egyptian Pound' },
+  { id: 'KWD', name: 'Kuwaiti Dinar' },
+  { id: 'PKR', name: 'Pakistani Rupee' },
+  { id: 'QAR', name: 'Qatari Riyal' },
+  { id: 'BHD', name: 'Bahraini Dinar' },
+  { id: 'UAH', name: 'Ukrainian Hryvnia' },
+  { id: 'PEN', name: 'Peruvian Sol' },
+  { id: 'BDT', name: 'Bangladeshi Taka' },
+  { id: 'MAD', name: 'Moroccan Dirham' },
+  { id: 'KES', name: 'Kenyan Shilling' },
+  { id: 'NGN', name: 'Nigerian Naira' },
+  { id: 'TND', name: 'Tunisian Dinar' },
+  { id: 'OMR', name: 'Omani Rial' },
+  { id: 'GHS', name: 'Ghanaian Cedi' },
+];

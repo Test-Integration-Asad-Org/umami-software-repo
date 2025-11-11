@@ -1,36 +1,59 @@
 import { ReactNode } from 'react';
-import classNames from 'classnames';
-import { Loading } from 'react-basics';
-import ErrorMessage from 'components/common/ErrorMessage';
-import Empty from 'components/common/Empty';
-import styles from './LoadingPanel.module.css';
+import { Loading, Column, type ColumnProps } from '@umami/react-zen';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
+import { Empty } from '@/components/common/Empty';
+
+export interface LoadingPanelProps extends ColumnProps {
+  data?: any;
+  error?: Error;
+  isEmpty?: boolean;
+  isLoading?: boolean;
+  isFetching?: boolean;
+  loadingIcon?: 'dots' | 'spinner';
+  renderEmpty?: () => ReactNode;
+  children: ReactNode;
+}
 
 export function LoadingPanel({
   data,
   error,
-  isFetched,
+  isEmpty,
   isLoading,
+  isFetching,
   loadingIcon = 'dots',
-  className,
+  renderEmpty = () => <Empty />,
   children,
-}: {
-  data?: any;
-  error?: Error;
-  isFetched?: boolean;
-  isLoading?: boolean;
-  loadingIcon?: 'dots' | 'spinner';
-  isEmpty?: boolean;
-  className?: string;
-  children: ReactNode;
-}) {
-  const isEmpty = !isLoading && isFetched && data && Array.isArray(data) && data.length === 0;
+  ...props
+}: LoadingPanelProps) {
+  const empty = isEmpty ?? checkEmpty(data);
 
   return (
-    <div className={classNames(styles.panel, className)}>
-      {isLoading && !isFetched && <Loading className={styles.loading} icon={loadingIcon} />}
+    <Column position="relative" flexGrow={1} {...props}>
+      {/* Show loading spinner only if no data exists */}
+      {(isLoading || isFetching) && !data && <Loading icon={loadingIcon} position="page" />}
+
+      {/* Show error */}
       {error && <ErrorMessage />}
-      {!error && isEmpty && <Empty />}
-      {!error && !isEmpty && data && children}
-    </div>
+
+      {/* Show empty state (once loaded) */}
+      {!error && !isLoading && !isFetching && empty && renderEmpty()}
+
+      {/* Show main content when data exists */}
+      {!error && !empty && children}
+    </Column>
   );
+}
+
+function checkEmpty(data: any) {
+  if (!data) return false;
+
+  if (Array.isArray(data)) {
+    return data.length <= 0;
+  }
+
+  if (typeof data === 'object') {
+    return Object.keys(data).length <= 0;
+  }
+
+  return !!data;
 }

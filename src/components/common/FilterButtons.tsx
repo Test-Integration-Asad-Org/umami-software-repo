@@ -1,20 +1,33 @@
-import { Key } from 'react';
-import { ButtonGroup, Button, Flexbox } from 'react-basics';
+import { useState } from 'react';
+import { ToggleGroup, ToggleGroupItem, Box } from '@umami/react-zen';
 
 export interface FilterButtonsProps {
-  items: any[];
-  selectedKey?: Key;
-  onSelect: (key: any) => void;
+  items: { id: string; label: string }[];
+  value: string;
+  onChange?: (value: string) => void;
 }
 
-export function FilterButtons({ items, selectedKey, onSelect }: FilterButtonsProps) {
+export function FilterButtons({ items, value, onChange }: FilterButtonsProps) {
+  const [selected, setSelected] = useState(value);
+
+  const handleChange = (value: string) => {
+    setSelected(value);
+    onChange?.(value);
+  };
+
   return (
-    <Flexbox justifyContent="center">
-      <ButtonGroup items={items} selectedKey={selectedKey as any} onSelect={onSelect}>
-        {({ key, label }) => <Button key={key}>{label}</Button>}
-      </ButtonGroup>
-    </Flexbox>
+    <Box>
+      <ToggleGroup
+        value={[selected]}
+        onChange={e => handleChange(e[0])}
+        disallowEmptySelection={true}
+      >
+        {items.map(({ id, label }) => (
+          <ToggleGroupItem key={id} id={id}>
+            {label}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </Box>
   );
 }
-
-export default FilterButtons;

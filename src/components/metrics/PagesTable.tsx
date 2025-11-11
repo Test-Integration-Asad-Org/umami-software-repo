@@ -1,10 +1,10 @@
-import { WebsiteContext } from 'app/(main)/websites/[websiteId]/WebsiteProvider';
-import FilterButtons from 'components/common/FilterButtons';
-import FilterLink from 'components/common/FilterLink';
-import { useMessages, useNavigation } from 'components/hooks';
-import { emptyFilter } from 'lib/filters';
+import { WebsiteContext } from '@/app/(main)/websites/[websiteId]/WebsiteProvider';
+import { FilterButtons } from '@/components/common/FilterButtons';
+import { FilterLink } from '@/components/common/FilterLink';
+import { useMessages, useNavigation } from '@/components/hooks';
+import { emptyFilter } from '@/lib/filters';
 import { useContext } from 'react';
-import MetricsTable, { MetricsTableProps } from './MetricsTable';
+import { MetricsTable, MetricsTableProps } from './MetricsTable';
 
 export interface PagesTableProps extends MetricsTableProps {
   allowFilter?: boolean;
@@ -13,39 +13,39 @@ export interface PagesTableProps extends MetricsTableProps {
 export function PagesTable({ allowFilter, ...props }: PagesTableProps) {
   const {
     router,
-    renderUrl,
-    query: { view = 'url' },
+    updateParams,
+    query: { view = 'path' },
   } = useNavigation();
   const { formatMessage, labels } = useMessages();
   const { domain } = useContext(WebsiteContext);
 
-  const handleSelect = (key: any) => {
-    router.push(renderUrl({ view: key }), { scroll: false });
+  const handleChange = (id: any) => {
+    router.push(updateParams({ view: id }));
   };
 
   const buttons = [
     {
+      id: 'path',
       label: formatMessage(labels.path),
-      key: 'url',
     },
     {
+      id: 'entry',
       label: formatMessage(labels.entry),
-      key: 'entry',
     },
     {
+      id: 'exit',
       label: formatMessage(labels.exit),
-      key: 'exit',
     },
     {
+      id: 'title',
       label: formatMessage(labels.title),
-      key: 'title',
     },
   ];
 
   const renderLink = ({ x }) => {
     return (
       <FilterLink
-        id={view === 'entry' || view === 'exit' ? 'url' : view}
+        id={view === 'entry' || view === 'exit' ? 'path' : view}
         value={x}
         label={!x && formatMessage(labels.none)}
         externalUrl={
@@ -62,13 +62,11 @@ export function PagesTable({ allowFilter, ...props }: PagesTableProps) {
       {...props}
       title={formatMessage(labels.pages)}
       type={view}
-      metric={formatMessage(labels.views)}
+      metric={formatMessage(labels.visitors)}
       dataFilter={emptyFilter}
       renderLabel={renderLink}
     >
-      {allowFilter && <FilterButtons items={buttons} selectedKey={view} onSelect={handleSelect} />}
+      {allowFilter && <FilterButtons items={buttons} value={view} onChange={handleChange} />}
     </MetricsTable>
   );
 }
-
-export default PagesTable;

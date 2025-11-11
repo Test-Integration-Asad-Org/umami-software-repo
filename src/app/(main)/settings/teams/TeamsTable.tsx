@@ -1,8 +1,9 @@
-import { GridColumn, GridTable, Icon, Text } from 'react-basics';
-import { useMessages } from 'components/hooks';
-import Icons from 'components/icons';
-import { ROLES } from 'lib/constants';
-import LinkButton from 'components/common/LinkButton';
+import { DataColumn, DataTable, Icon, MenuItem, Text, Row } from '@umami/react-zen';
+import { useMessages } from '@/components/hooks';
+import { Eye, Edit } from '@/components/icons';
+import { ROLES } from '@/lib/constants';
+import { MenuButton } from '@/components/input/MenuButton';
+import Link from 'next/link';
 
 export function TeamsTable({
   data = [],
@@ -15,35 +16,47 @@ export function TeamsTable({
   const { formatMessage, labels } = useMessages();
 
   return (
-    <GridTable data={data}>
-      <GridColumn name="name" label={formatMessage(labels.name)} />
-      <GridColumn name="owner" label={formatMessage(labels.owner)}>
-        {row => row.teamUser.find(({ role }) => role === ROLES.teamOwner)?.user?.username}
-      </GridColumn>
-      <GridColumn name="websites" label={formatMessage(labels.websites)}>
-        {row => row._count.website}
-      </GridColumn>
-      <GridColumn name="members" label={formatMessage(labels.members)}>
-        {row => row._count.teamUser}
-      </GridColumn>
+    <DataTable data={data}>
+      <DataColumn id="name" label={formatMessage(labels.name)}>
+        {(row: any) => <Link href={`/settings/teams/${row.id}`}>{row.name}</Link>}
+      </DataColumn>
+      <DataColumn id="owner" label={formatMessage(labels.owner)}>
+        {(row: any) => row.teamUser.find(({ role }) => role === ROLES.teamOwner)?.user?.username}
+      </DataColumn>
+      <DataColumn id="websites" label={formatMessage(labels.websites)}>
+        {(row: any) => row._count.website}
+      </DataColumn>
+      <DataColumn id="members" label={formatMessage(labels.members)}>
+        {(row: any) => row._count.teamUser}
+      </DataColumn>
       {showActions && (
-        <GridColumn name="action" label=" " alignment="end">
-          {row => {
+        <DataColumn id="action" label=" " align="end">
+          {(row: any) => {
             const { id } = row;
 
             return (
-              <LinkButton href={`/teams/${id}/settings`}>
-                <Icon>
-                  <Icons.ArrowRight />
-                </Icon>
-                <Text>{formatMessage(labels.view)}</Text>
-              </LinkButton>
+              <MenuButton>
+                <MenuItem href={`/teams/${id}`}>
+                  <Row alignItems="center" gap>
+                    <Icon>
+                      <Eye />
+                    </Icon>
+                    <Text>{formatMessage(labels.view)}</Text>
+                  </Row>
+                </MenuItem>
+                <MenuItem href={`/settings/teams/${id}`}>
+                  <Row alignItems="center" gap>
+                    <Icon>
+                      <Edit />
+                    </Icon>
+                    <Text>{formatMessage(labels.edit)}</Text>
+                  </Row>
+                </MenuItem>
+              </MenuButton>
             );
           }}
-        </GridColumn>
+        </DataColumn>
       )}
-    </GridTable>
+    </DataTable>
   );
 }
-
-export default TeamsTable;

@@ -1,12 +1,13 @@
 'use client';
-import TeamsDataTable from './TeamsDataTable';
-import TeamsHeader from './TeamsHeader';
+import { TeamsDataTable } from './TeamsDataTable';
+import { TeamsHeader } from './TeamsHeader';
+import { Column } from '@umami/react-zen';
 
-export default function TeamsSettingsPage() {
+export function TeamsSettingsPage() {
   return (
-    <>
+    <Column gap>
       <TeamsHeader />
       <TeamsDataTable />
-    </>
+    </Column>
   );
 }

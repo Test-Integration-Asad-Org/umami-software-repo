@@ -1,35 +1,26 @@
-import { z } from 'zod';
-import { canViewWebsite } from 'lib/auth';
-import { unauthorized, json } from 'lib/response';
-import { parseRequest } from 'lib/request';
-import { getUTM } from 'queries';
-import { reportParms } from 'lib/schema';
+import { canViewWebsite } from '@/lib/auth';
+import { unauthorized, json } from '@/lib/response';
+import { getQueryFilters, parseRequest, setWebsiteDate } from '@/lib/request';
+import { getUTM, UTMParameters } from '@/queries';
+import { reportResultSchema } from '@/lib/schema';
 
 export async function POST(request: Request) {
-  const schema = z.object({
-    ...reportParms,
-  });
-
-  const { auth, body, error } = await parseRequest(request, schema);
+  const { auth, body, error } = await parseRequest(request, reportResultSchema);
 
   if (error) {
     return error();
   }
 
-  const {
-    websiteId,
-    dateRange: { startDate, endDate, timezone },
-  } = body;
+  const { websiteId } = body;
 
   if (!(await canViewWebsite(auth, websiteId))) {
     return unauthorized();
   }
 
-  const data = await getUTM(websiteId, {
-    startDate: new Date(startDate),
-    endDate: new Date(endDate),
-    timezone,
-  });
+  const parameters = await setWebsiteDate(websiteId, body.parameters);
+  const filters = await getQueryFilters(body.filters, websiteId);
+
+  const data = await getUTM(websiteId, parameters as UTMParameters, filters);
 
   return json(data);
 }

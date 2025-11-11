@@ -1,25 +1,22 @@
-import { ReactNode } from 'react';
-import WebsitesTable from 'app/(main)/settings/websites/WebsitesTable';
-import DataTable from 'components/common/DataTable';
-import { useWebsites } from 'components/hooks';
+import { WebsitesTable } from './WebsitesTable';
+import { DataGrid } from '@/components/common/DataGrid';
+import { useUserWebsitesQuery } from '@/components/hooks';
 
 export function WebsitesDataTable({
   teamId,
   allowEdit = true,
   allowView = true,
   showActions = true,
-  children,
 }: {
   teamId?: string;
   allowEdit?: boolean;
   allowView?: boolean;
   showActions?: boolean;
-  children?: ReactNode;
 }) {
-  const queryResult = useWebsites({ teamId });
+  const queryResult = useUserWebsitesQuery({ teamId });
 
   return (
-    <DataTable queryResult={queryResult} renderEmpty={() => children}>
+    <DataGrid query={queryResult} allowSearch allowPaging>
       {({ data }) => (
         <WebsitesTable
           teamId={teamId}
@@ -29,8 +26,6 @@ export function WebsitesDataTable({
           allowView={allowView}
         />
       )}
-    </DataTable>
+    </DataGrid>
   );
 }
-
-export default WebsitesDataTable;

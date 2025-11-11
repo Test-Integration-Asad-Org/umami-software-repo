@@ -1,9 +1,9 @@
-import classNames from 'classnames';
-import { useMessages, useNavigation } from 'components/hooks';
-import { safeDecodeURIComponent } from 'next-basics';
-import Link from 'next/link';
 import { ReactNode } from 'react';
-import { Icon, Icons } from 'react-basics';
+import classNames from 'classnames';
+import Link from 'next/link';
+import { Icon } from '@umami/react-zen';
+import { useMessages, useNavigation } from '@/components/hooks';
+import { ExternalLink } from '@/components/icons';
 import styles from './FilterLink.module.css';
 
 export interface FilterLinkProps {
@@ -24,7 +24,7 @@ export function FilterLink({
   className,
 }: FilterLinkProps) {
   const { formatMessage, labels } = useMessages();
-  const { renderUrl, query } = useNavigation();
+  const { updateParams, query } = useNavigation();
   const active = query[id] !== undefined;
   const selected = query[id] === value;
 
@@ -38,19 +38,17 @@ export function FilterLink({
       {children}
       {!value && `(${label || formatMessage(labels.unknown)})`}
       {value && (
-        <Link href={renderUrl({ [id]: value })} className={styles.label} replace>
-          {safeDecodeURIComponent(label || value)}
+        <Link href={updateParams({ [id]: `eq.${value}` })} className={styles.label} replace>
+          {label || value}
         </Link>
       )}
-      {value && (
+      {externalUrl && (
         <a className={styles.link} href={externalUrl} target="_blank" rel="noreferrer noopener">
           <Icon className={styles.icon}>
-            <Icons.External />
+            <ExternalLink />
           </Icon>
         </a>
       )}
     </div>
   );
 }
-
-export default FilterLink;

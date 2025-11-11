@@ -1,30 +1,33 @@
-import LinkButton from 'components/common/LinkButton';
-import { useLocale, useMessages, useNavigation } from 'components/hooks';
-import SideNav from 'components/layout/SideNav';
-import BrowsersTable from 'components/metrics/BrowsersTable';
-import CitiesTable from 'components/metrics/CitiesTable';
-import CountriesTable from 'components/metrics/CountriesTable';
-import DevicesTable from 'components/metrics/DevicesTable';
-import EventsTable from 'components/metrics/EventsTable';
-import HostsTable from 'components/metrics/HostsTable';
-import LanguagesTable from 'components/metrics/LanguagesTable';
-import OSTable from 'components/metrics/OSTable';
-import PagesTable from 'components/metrics/PagesTable';
-import QueryParametersTable from 'components/metrics/QueryParametersTable';
-import ReferrersTable from 'components/metrics/ReferrersTable';
-import RegionsTable from 'components/metrics/RegionsTable';
-import ScreenTable from 'components/metrics/ScreenTable';
-import TagsTable from 'components/metrics/TagsTable';
-import { Dropdown, Icon, Icons, Item, Text } from 'react-basics';
-import styles from './WebsiteExpandedView.module.css';
+import { Icon, Text, Grid, Column } from '@umami/react-zen';
+import { LinkButton } from '@/components/common/LinkButton';
+import { useMessages, useNavigation } from '@/components/hooks';
+import { SideMenu } from '@/components/common/SideMenu';
+import { BrowsersTable } from '@/components/metrics/BrowsersTable';
+import { CitiesTable } from '@/components/metrics/CitiesTable';
+import { CountriesTable } from '@/components/metrics/CountriesTable';
+import { DevicesTable } from '@/components/metrics/DevicesTable';
+import { EventsTable } from '@/components/metrics/EventsTable';
+import { HostnamesTable } from '@/components/metrics/HostnamesTable';
+import { LanguagesTable } from '@/components/metrics/LanguagesTable';
+import { OSTable } from '@/components/metrics/OSTable';
+import { PagesTable } from '@/components/metrics/PagesTable';
+import { QueryParametersTable } from '@/components/metrics/QueryParametersTable';
+import { ReferrersTable } from '@/components/metrics/ReferrersTable';
+import { RegionsTable } from '@/components/metrics/RegionsTable';
+import { ScreenTable } from '@/components/metrics/ScreenTable';
+import { TagsTable } from '@/components/metrics/TagsTable';
+import { ChannelsTable } from '@/components/metrics/ChannelsTable';
+import { Panel } from '@/components/common/Panel';
+import { Arrow } from '@/components/icons';
 
 const views = {
-  url: PagesTable,
+  path: PagesTable,
   entry: PagesTable,
   exit: PagesTable,
   title: PagesTable,
   referrer: ReferrersTable,
-  host: HostsTable,
+  grouped: ReferrersTable,
+  hostname: HostnamesTable,
   browser: BrowsersTable,
   os: OSTable,
   device: DevicesTable,
@@ -36,141 +39,126 @@ const views = {
   event: EventsTable,
   query: QueryParametersTable,
   tag: TagsTable,
+  channel: ChannelsTable,
 };
 
-export default function WebsiteExpandedView({
+export function WebsiteExpandedView({
   websiteId,
   domainName,
 }: {
   websiteId: string;
   domainName?: string;
 }) {
-  const { dir } = useLocale();
   const { formatMessage, labels } = useMessages();
   const {
-    router,
-    renderUrl,
+    updateParams,
     query: { view },
   } = useNavigation();
 
   const items = [
     {
-      key: 'url',
+      id: 'path',
       label: formatMessage(labels.pages),
-      url: renderUrl({ view: 'url' }),
+      url: updateParams({ view: 'path' }),
     },
     {
-      key: 'referrer',
+      id: 'referrer',
       label: formatMessage(labels.referrers),
-      url: renderUrl({ view: 'referrer' }),
+      url: updateParams({ view: 'referrer' }),
     },
     {
-      key: 'browser',
+      id: 'channel',
+      label: formatMessage(labels.channels),
+      url: updateParams({ view: 'channel' }),
+    },
+    {
+      id: 'browser',
       label: formatMessage(labels.browsers),
-      url: renderUrl({ view: 'browser' }),
+      url: updateParams({ view: 'browser' }),
     },
     {
-      key: 'os',
+      id: 'os',
       label: formatMessage(labels.os),
-      url: renderUrl({ view: 'os' }),
+      url: updateParams({ view: 'os' }),
     },
     {
-      key: 'device',
+      id: 'device',
       label: formatMessage(labels.devices),
-      url: renderUrl({ view: 'device' }),
+      url: updateParams({ view: 'device' }),
     },
     {
-      key: 'country',
+      id: 'country',
       label: formatMessage(labels.countries),
-      url: renderUrl({ view: 'country' }),
+      url: updateParams({ view: 'country' }),
     },
     {
-      key: 'region',
+      id: 'region',
       label: formatMessage(labels.regions),
-      url: renderUrl({ view: 'region' }),
+      url: updateParams({ view: 'region' }),
     },
     {
-      key: 'city',
+      id: 'city',
       label: formatMessage(labels.cities),
-      url: renderUrl({ view: 'city' }),
+      url: updateParams({ view: 'city' }),
     },
     {
-      key: 'language',
+      id: 'language',
       label: formatMessage(labels.languages),
-      url: renderUrl({ view: 'language' }),
+      url: updateParams({ view: 'language' }),
     },
     {
-      key: 'screen',
+      id: 'screen',
       label: formatMessage(labels.screens),
-      url: renderUrl({ view: 'screen' }),
+      url: updateParams({ view: 'screen' }),
     },
     {
-      key: 'event',
+      id: 'event',
       label: formatMessage(labels.events),
-      url: renderUrl({ view: 'event' }),
+      url: updateParams({ view: 'event' }),
     },
     {
-      key: 'query',
+      id: 'query',
       label: formatMessage(labels.queryParameters),
-      url: renderUrl({ view: 'query' }),
+      url: updateParams({ view: 'query' }),
     },
     {
-      key: 'host',
-      label: formatMessage(labels.hosts),
-      url: renderUrl({ view: 'host' }),
+      id: 'hostname',
+      label: formatMessage(labels.hostname),
+      url: updateParams({ view: 'hostname' }),
     },
     {
-      key: 'tag',
+      id: 'tag',
       label: formatMessage(labels.tags),
-      url: renderUrl({ view: 'tag' }),
+      url: updateParams({ view: 'tag' }),
     },
   ];
 
   const DetailsComponent = views[view] || (() => null);
 
-  const handleChange = (view: any) => {
-    router.push(renderUrl({ view }));
-  };
-
-  const renderValue = (value: string) => items.find(({ key }) => key === value)?.label;
-
   return (
-    <div className={styles.layout}>
-      <div className={styles.menu}>
-        <LinkButton
-          href={renderUrl({ view: undefined })}
-          className={styles.back}
-          variant="quiet"
-          scroll={false}
-        >
-          <Icon rotate={dir === 'rtl' ? 0 : 180}>
-            <Icons.ArrowRight />
-          </Icon>
-          <Text>{formatMessage(labels.back)}</Text>
-        </LinkButton>
-        <SideNav className={styles.nav} items={items} selectedKey={view} shallow={true} />
-        <Dropdown
-          className={styles.dropdown}
-          items={items}
-          value={view}
-          renderValue={renderValue}
-          onChange={handleChange}
-          alignment="end"
-        >
-          {({ key, label }) => <Item key={key}>{label}</Item>}
-        </Dropdown>
-      </div>
-      <div className={styles.content}>
-        <DetailsComponent
-          websiteId={websiteId}
-          domainName={domainName}
-          animate={false}
-          virtualize={true}
-          itemCount={25}
-          allowFilter={true}
-          allowSearch={true}
-        />
-      </div>
-    </div>
+    <Panel>
+      <Grid columns="auto 1fr" gap="6">
+        <Column gap="6" width="200px" border="right" paddingRight="3">
+          <LinkButton href={updateParams({ view: undefined })} variant="quiet" scroll={false}>
+            <Icon rotate={180}>
+              <Arrow />
+            </Icon>
+            <Text>{formatMessage(labels.back)}</Text>
+          </LinkButton>
+          <SideMenu items={items} selectedKey={view} />
+        </Column>
+        <Column>
+          <DetailsComponent
+            websiteId={websiteId}
+            domainName={domainName}
+            animate={false}
+            virtualize={true}
+            itemCount={25}
+            allowFilter={true}
+            allowSearch={true}
+          />
+        </Column>
+      </Grid>
+    </Panel>
   );
 }

@@ -1,5 +1,5 @@
-import MetricsTable, { MetricsTableProps } from './MetricsTable';
-import { useMessages } from 'components/hooks';
+import { MetricsTable, MetricsTableProps } from './MetricsTable';
+import { useMessages } from '@/components/hooks';
 
 export function ScreenTable(props: MetricsTableProps) {
   const { formatMessage, labels } = useMessages();
@@ -13,5 +13,3 @@ export function ScreenTable(props: MetricsTableProps) {
     />
   );
 }
-
-export default ScreenTable;

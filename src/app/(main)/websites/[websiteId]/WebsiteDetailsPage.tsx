@@ -1,36 +1,29 @@
 'use client';
-import { usePathname } from 'next/navigation';
-import FilterTags from 'components/metrics/FilterTags';
-import { useNavigation } from 'components/hooks';
-import WebsiteChart from './WebsiteChart';
-import WebsiteExpandedView from './WebsiteExpandedView';
-import WebsiteHeader from './WebsiteHeader';
-import WebsiteMetricsBar from './WebsiteMetricsBar';
-import WebsiteTableView from './WebsiteTableView';
-import { FILTER_COLUMNS } from 'lib/constants';
+import { Column } from '@umami/react-zen';
+import { useNavigation } from '@/components/hooks';
+import { Panel } from '@/components/common/Panel';
+import { WebsiteChart } from './WebsiteChart';
+import { WebsiteExpandedView } from './WebsiteExpandedView';
+import { WebsiteMetricsBar } from './WebsiteMetricsBar';
+import { WebsiteTableView } from './WebsiteTableView';
+import { WebsiteCompareTables } from './WebsiteCompareTables';
+import { WebsiteControls } from './WebsiteControls';
 
-export default function WebsiteDetailsPage({ websiteId }: { websiteId: string }) {
-  const pathname = usePathname();
-  const { query } = useNavigation();
-
-  const showLinks = !pathname.includes('/share/');
-  const { view } = query;
-
-  const params = Object.keys(query).reduce((obj, key) => {
-    if (FILTER_COLUMNS[key]) {
-      obj[key] = query[key];
-    }
-    return obj;
-  }, {});
+export function WebsiteDetailsPage({ websiteId }: { websiteId: string }) {
+  const {
+    query: { view, compare },
+  } = useNavigation();
 
   return (
-    <>
-      <WebsiteHeader websiteId={websiteId} showLinks={showLinks} />
-      <FilterTags websiteId={websiteId} params={params} />
-      <WebsiteMetricsBar websiteId={websiteId} showFilter={true} showChange={true} sticky={true} />
-      <WebsiteChart websiteId={websiteId} />
-      {!view && <WebsiteTableView websiteId={websiteId} />}
-      {view && <WebsiteExpandedView websiteId={websiteId} />}
-    </>
+    <Column gap>
+      <WebsiteControls websiteId={websiteId} allowCompare={true} />
+      <WebsiteMetricsBar websiteId={websiteId} showChange={true} />
+      <Panel>
+        <WebsiteChart websiteId={websiteId} compareMode={compare} />
+      </Panel>
+      {!view && !compare && <WebsiteTableView websiteId={websiteId} />}
+      {view && !compare && <WebsiteExpandedView websiteId={websiteId} />}
+      {compare && <WebsiteCompareTables websiteId={websiteId} />}
+    </Column>
   );
 }
